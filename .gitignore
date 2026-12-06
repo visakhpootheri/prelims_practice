@@ -1,0 +1,9 @@
+# Extracted PDF text (regenerate with: python tools/extract_pdf.py)
+tools/text/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor
+.vscode/

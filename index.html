@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kerala PSC Practice Quiz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="brand" href="#" onclick="goHome();return false">KERALA PSC • PRACTICE• VISAKH</a>
+    <span class="tag" id="crumb">Home</span>
+  </header>
+
+  <!-- Home: choose subject -->
+  <section id="home" class="card">
+    <h1>Choose a subject</h1>
+    <p class="muted">Pick a subject, then a topic. Each topic is a separate quiz built from your notes.</p>
+    <div id="subjectList" class="grid"></div>
+  </section>
+
+  <!-- Topics inside a subject -->
+  <section id="topics" class="card hidden">
+    <h1 id="subjectTitle"></h1>
+    <p class="muted">Select a topic to start.</p>
+    <div id="topicList" class="list"></div>
+    <div class="actions"><button onclick="goHome()">← Back to subjects</button></div>
+  </section>
+
+  <!-- PDF reader -->
+  <section id="reader" class="card hidden">
+    <div class="row">
+      <h2 id="readerTitle" style="margin:0"></h2>
+      <a id="readerDownload" class="small" download target="_blank" rel="noopener">Open original PDF ↗</a>
+    </div>
+    <div id="readerStatus" class="muted small"></div>
+    <!-- All pages stacked; scroll / swipe to read -->
+    <div id="pages" class="pages"></div>
+    <!-- Bottom bar: page indicator + zoom -->
+    <div class="reader-bar">
+      <span class="muted">Page <b id="pgCurrent">1</b> / <span id="pgTotal">–</span></span>
+      <div class="row" style="gap:6px">
+        <button onclick="readerZoom(-0.2)" title="Zoom out">−</button>
+        <span class="muted" id="zoomLabel">100%</span>
+        <button onclick="readerZoom(0.2)" title="Zoom in">+</button>
+        <button onclick="readerFit()">Fit width</button>
+        <button onclick="readerTop()" title="Back to first page">↑ Top</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="startQuiz(currentBank)">Start quiz on this topic</button>
+      <button onclick="openSubject(currentBank.subject)">← Back to topics</button>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="card hidden">
+    <div class="row">
+      <span class="muted" id="qnum"></span>
+      <span class="muted" id="answered"></span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="row"><span class="tag" id="qtype"></span><span class="muted small" id="qtopic"></span></div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <div class="actions">
+      <button id="prev" onclick="prevQuestion()">← Previous</button>
+      <button id="next" class="primary" onclick="nextQuestion()">Next →</button>
+    </div>
+    <div class="actions">
+      <button id="submit" class="danger" onclick="submitQuiz()">Submit quiz</button>
+    </div>
+    <p class="muted small">You can submit at any time. Unanswered questions score 0. 1 mark per correct answer.</p>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="card hidden">
+    <div class="muted" id="resultTopic">RESULT</div>
+    <h1 id="scoreLine"></h1>
+    <div class="statgrid">
+      <div class="stat"><b id="statCorrect">0</b><span class="muted">Correct</span></div>
+      <div class="stat"><b id="statWrong">0</b><span class="muted">Wrong</span></div>
+      <div class="stat"><b id="statSkipped">0</b><span class="muted">Skipped</span></div>
+    </div>
+    <h3 id="wrongHeading"></h3>
+    <div id="wrongList"></div>
+    <div class="actions">
+      <button class="primary" onclick="restart()">Try again</button>
+      <button onclick="openReader(currentBank)">Read notes</button>
+      <button onclick="openSubject(currentBank.subject)">Other topics</button>
+      <button onclick="goHome()">Home</button>
+    </div>
+  </section>
+</main>
+
+<!-- Confirm popup shown when submitting with unanswered questions -->
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Submit quiz?</h3>
+    <p id="modalText"></p>
+    <div class="actions">
+      <button onclick="closeModal()">Go back</button>
+      <button class="primary" onclick="confirmSubmit()">Submit anyway</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" type="module"></script>
+<script type="module">
+  import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+  window.pdfjsLib = pdfjsLib;
+</script>
+<script src="data/banks.js"></script>
+<script src="data/geo_location_of_india.js"></script>
+<script src="data/geo_northern_mountains.js"></script>
+<script src="data/his_establishment_of_british.js"></script>
+<script src="data/his_first_war_of_independence.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

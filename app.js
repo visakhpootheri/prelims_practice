@@ -8,7 +8,20 @@ const SCREENS = ['home', 'topics', 'reader', 'quiz', 'result'];
 
 let currentBank = null;  // bank object from data/*.js
 let idx = 0;             // current question index
-let answers = {};        // { questionIndex: selectedOptionIndex }
+let answers = {};        // { questionIndex: selectedOptionIndex }  (index into the DISPLAYED order)
+let order = [];          // order[qi] = array mapping displayed position -> original option index
+
+// Shuffle option order so the correct answer isn't always in the same slot.
+// Chronology / "arrange" questions are left as-is since every option is a full sequence anyway,
+// but shuffling them is harmless too, so we shuffle everything.
+function shuffled(n) {
+  const a = [...Array(n).keys()];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const optionText = (qi, pos) => currentBank.questions[qi].options[order[qi][pos]];
+const isCorrect = (qi, pos) => order[qi][pos] === currentBank.questions[qi].a;
+const correctPos = qi => order[qi].indexOf(currentBank.questions[qi].a);
 
 function show(screen, crumb) {
   SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== screen));
@@ -63,6 +76,7 @@ function startQuiz(bank) {
   currentBank = bank;
   idx = 0;
   answers = {};
+  order = bank.questions.map(q => shuffled(q.options.length));
   render();
   show('quiz', bank.title);
 }
@@ -81,14 +95,14 @@ function render() {
 
   const box = $('options');
   box.innerHTML = '';
-  q.options.forEach((text, i) => {
+  q.options.forEach((_, i) => {
     const b = document.createElement('button');
     b.className = 'option' + (answers[idx] === i ? ' selected' : '');
     const letter = document.createElement('span');
     letter.className = 'letter';
     letter.textContent = LETTERS[i] + '.';
     const label = document.createElement('span');
-    label.textContent = text;
+    label.textContent = optionText(idx, i);
     b.append(letter, label);
     b.onclick = () => { answers[idx] = i; render(); };
     box.appendChild(b);
@@ -127,8 +141,8 @@ function finishQuiz() {
   qs.forEach((q, i) => {
     const a = answers[i];
     if (a === undefined) skipped++;
-    else if (a === q.a) correct++;
-    else wrong.push({ n: i + 1, q, a });
+    else if (isCorrect(i, a)) correct++;
+    else wrong.push({ n: i + 1, q, a, qi: i });
   });
 
   $('resultTopic').textContent = `RESULT • ${currentBank.title}`;
@@ -142,7 +156,7 @@ function finishQuiz() {
 
   const list = $('wrongList');
   list.innerHTML = '';
-  wrong.forEach(({ n, q, a }) => {
+  wrong.forEach(({ n, q, a, qi }) => {
     const item = document.createElement('div');
     item.className = 'wrongitem';
 
@@ -151,11 +165,11 @@ function finishQuiz() {
 
     const your = document.createElement('div');
     your.className = 'your';
-    your.textContent = `Your answer: ${LETTERS[a]}. ${q.options[a]}`;
+    your.textContent = `Your answer: ${LETTERS[a]}. ${optionText(qi, a)}`;
 
     const right = document.createElement('div');
     right.className = 'correct';
-    right.textContent = `Correct answer: ${LETTERS[q.a]}. ${q.options[q.a]}`;
+    right.textContent = `Correct answer: ${LETTERS[correctPos(qi)]}. ${q.options[q.a]}`;
 
     const why = document.createElement('div');
     why.className = 'muted';

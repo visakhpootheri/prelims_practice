@@ -23,8 +23,10 @@ for (const bank of BANKS) {
     if (!Array.isArray(q.options) || q.options.length !== 4) { console.log(tag, 'needs exactly 4 options'); errors++; }
     if (!Number.isInteger(q.a) || q.a < 0 || q.a > 3) { console.log(tag, 'bad answer index', q.a); errors++; }
     if (new Set(q.options).size !== 4) { console.log(tag, 'duplicate options'); errors++; }
-    if (seen.has(q.q)) { console.log(tag, 'duplicate question text'); errors++; }
-    seen.add(q.q);
+    // Same stem is fine (e.g. "Which pair is INCORRECTLY matched?") as long as the options differ.
+    const key = q.q + '|' + (q.options || []).join('|');
+    if (seen.has(key)) { console.log(tag, 'duplicate question (same text and options)'); errors++; }
+    seen.add(key);
   });
   console.log(`${bank.subject.padEnd(10)} ${bank.title.padEnd(36)} ${bank.questions.length} questions`);
 }

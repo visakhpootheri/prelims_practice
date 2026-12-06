@@ -31,8 +31,8 @@ for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8
 vm.runInContext(`
   openSubject("history");
   startQuiz(BANKS[3]);
-  answers[0] = BANKS[3].questions[0].a;   // correct
-  answers[1] = (BANKS[3].questions[1].a + 1) % 4; // wrong
+  answers[0] = correctPos(0);               // correct (in displayed order)
+  answers[1] = (correctPos(1) + 1) % 4;     // wrong
   nextQuestion(); prevQuestion();
   submitQuiz();   // should open the modal, not finish
 `, ctx);
